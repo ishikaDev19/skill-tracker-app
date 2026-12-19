@@ -111,5 +111,26 @@ export async function DELETE(_request: Request, { params }: Ctx) {
   if (!task) {
     return NextResponse.json({ error: "Task not found" }, { status: 404 });
   }
+
+  if (task.status === "done") {
+    const user = await User.findById(userId);
+    if (user) {
+      user.xp = Math.max(0, (user.xp || 0) - task.xpReward);
+      await user.save();
+    }
+    if (task.skill) {
+      const skill = await Skill.findOne({ _id: task.skill, user: userId });
+      if (skill) {
+        skill.level = Math.max(0, skill.level - (task.progressGain || 0));
+        await skill.save();
+      }
+    }
+    await Activity.create({
+      user: userId,
+      message: `Deleted completed task "${task.title}" (-${task.xpReward} XP)`,
+      xpDelta: -task.xpReward,
+    });
+  }
+
   return NextResponse.json({ message: "Task deleted" });
 }

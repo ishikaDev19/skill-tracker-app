@@ -152,10 +152,16 @@ export default function TasksBoard() {
   }
 
   async function deleteTask(id: string) {
-    if (!confirm("Delete this task?")) return;
+    const t = tasks.find((x) => x._id === id);
+    const msg =
+      t?.status === "done"
+        ? "Delete this completed task? Its XP and skill progress will be taken back."
+        : "Delete this task?";
+    if (!confirm(msg)) return;
     await fetch(`/api/tasks/${id}`, { method: "DELETE" });
-    setTasks((prev) => prev.filter((t) => t._id !== id));
+    setTasks((prev) => prev.filter((x) => x._id !== id));
     window.dispatchEvent(new Event("st:changed"));
+    router.refresh();
   }
 
   function actions(t: Task) {
