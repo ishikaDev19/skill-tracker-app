@@ -5,6 +5,8 @@ import { connectDB } from "@/lib/mongodb";
 import Task from "@/models/Task";
 import Skill from "@/models/Skill";
 
+const TIERS = [10, 20, 30, 50];
+
 export async function GET() {
   const session = await auth();
   if (!session?.user) {
@@ -33,6 +35,10 @@ export async function POST(request: Request) {
   if (!skill || !mongoose.isValidObjectId(skill)) {
     return NextResponse.json({ error: "Please choose a linked skill" }, { status: 400 });
   }
+  const reward = xpReward === undefined ? 30 : Number(xpReward);
+  if (!TIERS.includes(reward)) {
+    return NextResponse.json({ error: "XP must be 10, 20, 30 or 50" }, { status: 400 });
+  }
 
   await connectDB();
   const ownsSkill = await Skill.exists({ _id: skill, user: userId });
@@ -44,7 +50,7 @@ export async function POST(request: Request) {
     user: userId,
     title: title.trim(),
     skill,
-    xpReward: Number(xpReward) || 30,
+    xpReward: reward,
     dueDate: dueDate || undefined,
   });
   const populated = await task.populate("skill", "name");

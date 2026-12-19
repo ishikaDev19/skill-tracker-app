@@ -3,10 +3,12 @@ import { auth } from "@/auth";
 import { connectDB } from "@/lib/mongodb";
 import User from "@/models/User";
 import TopNav from "@/components/TopNav";
+import { connection } from "next/server";
 
 export const instant = false;
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  await connection();
   const session = await auth();
   if (!session?.user) redirect("/login");
 
